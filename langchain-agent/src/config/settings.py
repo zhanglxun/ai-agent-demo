@@ -14,7 +14,15 @@ from typing import Optional, List, Dict, Any
 from pathlib import Path
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, validator
-from pydantic_settings import BaseSettings
+# 尝试不同版本的pydantic-settings导入
+try:
+    from pydantic_settings import BaseSettings
+except ImportError:
+    try:
+        from pydantic import BaseSettings
+    except ImportError:
+        # 如果都没有，使用普通的BaseModel
+        BaseSettings = BaseModel
 
 from ..utils.exceptions import ConfigurationError
 from ..utils.logger import get_logger

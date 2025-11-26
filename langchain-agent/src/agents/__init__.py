@@ -16,22 +16,25 @@ Agent系统包括：
 - 性能监控
 """
 
-from .base_v2 import BaseAgent
+# 尝试导入基类
+try:
+    from .base_v2 import BaseAgent
+except ImportError:
+    try:
+        from .base import BaseAgent
+    except ImportError:
+        BaseAgent = object
+
+# 导入Agent实现
 from .react_agent import ReActAgent
 from .zero_shot_agent import ZeroShotAgent
 from .simple_agent import SimpleAgent
 
-# 更新注册表
+# Agent注册表
 AGENT_REGISTRY = {
     "simple": SimpleAgent,
     "zero_shot": ZeroShotAgent,
     "react": ReActAgent
-}
-
-# Agent注册表
-AGENT_REGISTRY = {
-    "zero_shot": ZeroShotAgent,
-    "react": ReActAgent,
 }
 
 def get_all_agents():

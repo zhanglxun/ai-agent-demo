@@ -17,15 +17,37 @@ Zero Shot Agent特点：
 """
 
 from typing import List, Optional, Dict, Any
-from langchain.agents import create_agent
+from abc import abstractmethod
+# 尝试导入新版LangChain agent创建函数
+try:
+    from langchain.agents import create_agent
+except ImportError:
+    try:
+        from langchain.agents.agent import create_agent
+    except ImportError:
+        # 如果都无法导入，创建简化版Agent
+        create_agent = None
 # LangChain 1.0 中记忆系统发生了重大变化，暂时使用简单实现
 # from langchain.memory import ConversationBufferMemory
 from langchain_core.tools import BaseTool
 from langchain_core.language_models.chat_models import BaseChatModel
 
-from .base_v2 import BaseAgent
-from ..config.settings import AgentConfig
-from ..utils.exceptions import AgentDemoException
+# 尝试导入基类
+try:
+    from .base_v2 import BaseAgent
+except ImportError:
+    try:
+        from .base import BaseAgent
+    except ImportError:
+        BaseAgent = object
+
+# 尝试导入配置模块
+try:
+    from ..config.settings import AgentConfig
+    from ..utils.exceptions import AgentDemoException
+except ImportError:
+    AgentConfig = object
+    AgentDemoException = Exception
 
 
 class ZeroShotAgent(BaseAgent):
@@ -212,6 +234,29 @@ class ZeroShotAgent(BaseAgent):
         ])
 
         return examples
+
+    def _create_simplified_agent(self):
+        """
+        创建简化版Zero Shot Agent
+
+        Returns:
+            简化版Agent实例
+        """
+        try:
+            # 创建一个简化的Agent包装器
+            from .simple_agent import SimpleAgent
+            return SimpleAgent(
+                config=self.config,
+                tools=self.tools
+            )
+        except Exception as e:
+            raise AgentDemoException(f"简化版Zero Shot Agent创建失败: {str(e)}")
+
+    def _create_agent_graph(self):
+        """创建Agent图 - 默认实现"""
+        # Zero Shot Agent 不需要复杂的Agent图
+        # 直接返回None，表示使用简单的工具调用机制
+        return None
 
     def get_prompt_template_info(self) -> Dict[str, Any]:
         """

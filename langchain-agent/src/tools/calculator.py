@@ -13,7 +13,7 @@
 
 import math
 import re
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union, Type
 from pydantic import BaseModel, Field, validator
 
 from .base import BaseCustomTool, ToolResult
@@ -68,7 +68,7 @@ class CalculatorTool(BaseCustomTool):
     author: str = "LangChain Agent Team"
 
     # Pydantic参数模式
-    args_schema: BaseModel = CalculatorInput
+    args_schema: Type[BaseModel] = CalculatorInput
 
     def __init__(self, **kwargs):
         """初始化计算器工具"""

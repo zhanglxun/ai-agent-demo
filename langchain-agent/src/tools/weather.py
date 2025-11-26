@@ -15,7 +15,7 @@ import asyncio
 import aiohttp
 import os
 import time
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union, Type
 from datetime import datetime, timedelta
 from pydantic import BaseModel, Field, validator
 from dataclasses import dataclass
@@ -103,7 +103,7 @@ class WeatherTool(BaseCustomTool):
     async_enabled: bool = True
 
     # Pydantic参数模式
-    args_schema: BaseModel = WeatherInput
+    args_schema: Type[BaseModel] = WeatherInput
 
     def __init__(self, **kwargs):
         """初始化天气工具"""

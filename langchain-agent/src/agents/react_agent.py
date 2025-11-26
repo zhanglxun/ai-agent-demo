@@ -17,15 +17,37 @@ ReAct (Reasoning and Acting) 特点：
 """
 
 from typing import List, Optional, Dict, Any
-from langchain.agents import AgentExecutor, create_react_agent
+# 尝试新版本导入路径
+try:
+    from langchain.agents import AgentExecutor, create_react_agent
+except ImportError:
+    try:
+        from langchain.agents.agent import AgentExecutor
+        from langchain.agents.react.base import create_react_agent
+    except ImportError:
+        # 如果都无法导入，使用自定义实现
+        AgentExecutor = None
+        create_react_agent = None
+
 from langchain_core.prompts import PromptTemplate
-from langchain.memory import ConversationBufferMemory
+# 尝试导入memory模块
+try:
+    from langchain.memory import ConversationBufferMemory
+except ImportError:
+    try:
+        from langchain_core.memory import ConversationBufferMemory
+    except ImportError:
+        # 如果都失败，创建简单memory
+        ConversationBufferMemory = None
 from langchain_core.tools import BaseTool
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from .base import BaseAgent
 from ..config.settings import AgentConfig
 from ..utils.exceptions import AgentDemoException
+
+# 导入简化版本实现
+from .simplified_react import SimplifiedReActAgent
 
 
 class ReActAgent(BaseAgent):
@@ -155,6 +177,12 @@ Final Answer: 基于所有观察结果，给出最终答案
         Returns:
             AgentExecutor: Agent执行器实例
         """
+        # 检查导入是否成功
+        if AgentExecutor is None or create_react_agent is None:
+            # 如果标准导入失败，创建简化版本
+            self.log_warning("LangChain标准导入失败，创建简化版ReAct Agent")
+            return self._create_simplified_agent()
+
         try:
             # 使用LangChain的create_react_agent创建ReAct Agent
             agent = create_react_agent(
@@ -199,11 +227,15 @@ Final Answer: 基于所有观察结果，给出最终答案
         except Exception as e:
             self.log_warning(f"记忆系统创建失败，使用默认记忆: {e}")
             # 使用简单的对话记忆作为后备
-            return ConversationBufferMemory(
-                memory_key="chat_history",
-                return_messages=True,
-                max_token_limit=config.memory.max_token_limit
-            )
+            if ConversationBufferMemory:
+                return ConversationBufferMemory(
+                    memory_key="chat_history",
+                    return_messages=True,
+                    max_token_limit=config.memory.max_token_limit
+                )
+            else:
+                # 如果memory导入失败，返回None
+                return None
 
     def get_reasoning_process(self, input_text: str) -> Dict[str, Any]:
         """
@@ -534,4 +566,21 @@ Final Answer: 基于所有观察结果，给出最终答案
                 'supports_error_recovery': True,
                 'supports_complex_planning': True
             }
-        }
+        }    
+    def _create_simplified_agent(self):
+        """
+        创建简化版ReAct Agent（当标准导入失败时使用）
+
+        Returns:
+            SimplifiedReActAgent: 简化版Agent实例
+        """
+        try:
+            # 创建一个简化的Agent包装器
+            return SimplifiedReActAgent(
+                llm=self.llm,
+                tools=list(self.tools),
+                memory=self.memory,
+                config=self.config
+            )
+        except Exception as e:
+            raise AgentDemoException(f"简化版ReAct Agent创建失败: {str(e)}")

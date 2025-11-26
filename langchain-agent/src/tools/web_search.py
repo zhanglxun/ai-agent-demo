@@ -13,7 +13,8 @@
 
 import asyncio
 import aiohttp
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union, Type
+from dataclasses import dataclass
 from urllib.parse import urlencode, quote_plus
 import json
 from pydantic import BaseModel, Field, validator
@@ -96,7 +97,7 @@ class WebSearchTool(BaseCustomTool):
     async_enabled: bool = True
 
     # Pydantic参数模式
-    args_schema: BaseModel = SearchInput
+    args_schema: Type[BaseModel] = SearchInput
 
     def __init__(self, **kwargs):
         """初始化网络搜索工具"""

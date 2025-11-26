@@ -8,8 +8,9 @@ from .exceptions import (
     AgentDemoException,
     ConfigurationError,
     ToolExecutionError,
-    LLMError,
-    MemoryError
+    LLMProviderError,
+    MemoryError,
+    NetworkError,
 )
 
 __all__ = [
@@ -18,6 +19,6 @@ __all__ = [
     "AgentDemoException",
     "ConfigurationError",
     "ToolExecutionError",
-    "LLMError",
+    "LLMProviderError",
     "MemoryError",
 ]

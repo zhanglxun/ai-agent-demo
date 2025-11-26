@@ -12,7 +12,7 @@
 """
 
 from datetime import datetime, timedelta, timezone, tzinfo
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union, Type
 from dateutil import parser, relativedelta
 from pytz import timezone as pytz_timezone
 import pytz
@@ -78,7 +78,7 @@ class DateTimeTool(BaseCustomTool):
     author: str = "LangChain Agent Team"
 
     # Pydantic参数模式
-    args_schema: BaseModel = DateTimeInput
+    args_schema: Type[BaseModel] = DateTimeInput
 
     def __init__(self, **kwargs):
         """初始化日期时间工具"""

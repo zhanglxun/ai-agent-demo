@@ -12,7 +12,7 @@
 import time
 import asyncio
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional, Union, Callable
+from typing import Any, Dict, List, Optional, Union, Callable, Type
 from dataclasses import dataclass, field
 from functools import wraps
 
@@ -31,11 +31,11 @@ class ToolResult:
     提供标准化的工具返回格式，包含执行状态、结果数据和元数据
     """
 
-    success: bool = field(description="执行是否成功")
-    data: Any = field(default=None, description="工具返回的数据")
-    message: str = field(default="", description="执行结果描述")
-    execution_time: float = field(default=0.0, description="执行时间(秒)")
-    metadata: Dict[str, Any] = field(default_factory=dict, description="额外元数据")
+    success: bool = field(metadata={"description": "执行是否成功"})
+    data: Any = field(default=None, metadata={"description": "工具返回的数据"})
+    message: str = field(default="", metadata={"description": "执行结果描述"})
+    execution_time: float = field(default=0.0, metadata={"description": "执行时间(秒)"})
+    metadata: Dict[str, Any] = field(default_factory=dict, metadata={"description": "额外元数据"})
 
     @classmethod
     def success_result(cls, data: Any, message: str = "", **kwargs) -> "ToolResult":
@@ -92,19 +92,19 @@ class BaseCustomTool(BaseTool, LoggerMixin, ABC):
     """
 
     # 工具元数据
-    name: str = field(description="工具名称")
-    description: str = field(description="工具描述")
-    category: str = field(default="general", description="工具分类")
-    version: str = field(default="1.0.0", description="工具版本")
-    author: str = field(default="LangChain Agent", description="工具作者")
+    name: str = field(metadata={"description": "工具名称"})
+    description: str = field(metadata={"description": "工具描述"})
+    category: str = field(default="general", metadata={"description": "工具分类"})
+    version: str = field(default="1.0.0", metadata={"description": "工具版本"})
+    author: str = field(default="LangChain Agent", metadata={"description": "工具作者"})
 
     # 执行配置
-    timeout: int = field(default=60, description="超时时间(秒)")
-    max_retries: int = field(default=3, description="最大重试次数")
-    async_enabled: bool = field(default=False, description="是否支持异步执行")
+    timeout: int = field(default=60, metadata={"description": "超时时间(秒)"})
+    max_retries: int = field(default=3, metadata={"description": "最大重试次数"})
+    async_enabled: bool = field(default=False, metadata={"description": "是否支持异步执行"})
 
     # LangChain工具所需的字段
-    args_schema: Optional[BaseModel] = None
+    args_schema: Optional[Type[BaseModel]] = None
 
     def __init__(self, **kwargs):
         """初始化工具"""
